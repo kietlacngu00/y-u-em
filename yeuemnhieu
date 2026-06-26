@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi người anh thương 💕</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffe4e1; /* Nền hồng pastel siêu cute */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            max-width: 500px;
+            width: 90%;
+            z-index: 10;
+            transition: all 0.3s ease;
+            border: 2px solid #ffb6c1;
+        }
+
+        h1 {
+            color: #d11a5b;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 150px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #btnYes {
+            background-color: #ff69b4;
+            color: white;
+            z-index: 100;
+        }
+
+        #btnNo {
+            background-color: #a9a9a9;
+            color: white;
+            position: relative;
+        }
+
+        /* Hiệu ứng tim rơi */
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 20px;
+            animation: fall linear forwards;
+            z-index: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Hiệu ứng tràn ngập màn hình lúc cuối */
+        .celebration-heart {
+            position: absolute;
+            font-size: 40px;
+            animation: floatUp 2s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="box">
+        <h1 id="title">Anh thích em, em có iu anh không? 🥰</h1>
+        <div class="btn-group" id="btnGroup">
+            <button id="btnYes" onclick="handleYes()">Có chứ mạng!</button>
+            <button id="btnNo" onclick="handleNo()">Không thèm 🙄</button>
+        </div>
+    </div>
+
+    <script>
+        // Các biến quản lý kịch bản câu hỏi
+        let stepYes = 1;
+        let stepNo = 1;
+        
+        const titleEl = document.getElementById('title');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnGroup = document.getElementById('btnGroup');
+
+        // Kích thước ban đầu của nút "Không"
+        let btnNoWidth = 140;
+        let btnNoHeight = 50;
+        let btnNoFontSize = 1.2;
+        let btnNoOpacity = 1;
+        let intervalNoMove = null;
+        let moveSpeed = 2000; // 2 giây ban đầu
+
+        // --- HIỆU ỨNG TIM RƠI NỀN ---
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = ['❤️', '💖', '💗', '💓', '🌸'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }, 300);
+
+
+        // --- XỬ LÝ KHI ẤN NÚT CÓ ---
+        function handleYes() {
+            // Dừng việc di chuyển của nút Không (nếu có) để xử lý bước tiếp theo ổn định
+            clearInterval(intervalNoMove);
+            intervalNoMove = null;
+            btnNo.style.position = 'relative';
+            btnNo.style.left = '0';
+            btnNo.style.top = '0';
+
+            if (stepYes === 1) {
+                titleEl.innerText = "Em chắc chứ? 🤔";
+                btnYes.innerText = "Chắc màaaa";
+                btnNo.innerText = "Không chắc...";
+                // Reset lại trạng thái nút không nếu trước đó lỡ bấm "Không"
+                resetNoButton();
+                stepYes = 2;
+            } else if (stepYes === 2) {
+                titleEl.innerText = "THẬT LUÔN Á? Đừng gạt anh nha 🥺";
+                btnYes.innerText = "Thật lòng luôn!";
+                btnNo.innerText = "Gạt xíu thôi";
+                stepYes = 3;
+            } else if (stepYes === 3) {
+                // Kết thúc viên mãn: Ẩn nút có, tắt nút không, ngập tràn hiệu ứng
+                titleEl.innerText = "Anh yêu em nhất trên đời!!! 💖✨😘";
+                btnYes.style.display = 'none';
+                btnNo.style.display = 'none';
+                startCuteExplosion();
+            }
+        }
+
+        // --- XỬ LÝ KHI ẤN NÚT KHÔNG ---
+        function handleNo() {
+            if (stepNo === 1) {
+                titleEl.innerText = "Không thích thật à... 😢";
+                btnYes.innerText = "Thích mà";
+                btnNo.innerText = "Không!";
+                stepNo = 2;
+            } else if (stepNo === 2) {
+                titleEl.innerText = "Thật chứ? Đừng làm anh buồn... 💔";
+                btnYes.innerText = "Thôi được rồi, thích";
+                btnNo.innerText = "Vẫn không!";
+                stepNo = 3;
+            } else if (stepNo === 3) {
+                titleEl.innerText = "Tại sao lại không thích vậy... 😭";
+                btnYes.innerText = "Yêu luôn nè";
+                btnNo.innerText = "Cứ không đấy!";
+                stepNo = 4;
+            } else if (stepNo >= 4) {
+                // Kịch bản cuối cho nút Không: Hiện thông điệp "Anh yêu em là đủ rồi"
+                titleEl.innerText = "Anh yêu em là đủ rồi! Đố em thoát được! 😜💕";
+                
+                // Bắt đầu kích hoạt chế độ chạy trốn của nút KHÔNG
+                if (!intervalNoMove) {
+                    btnNo.style.position = 'absolute';
+                    moveNoRandomly();
+                    // Cứ mỗi 2 giây di chuyển ngẫu nhiên (hoặc nhanh hơn khi bấm trúng)
+                    startNoMovement(2000); 
+                }
+
+                // Phạt khi bấm trúng nút Không: Nhỏ đi, mờ đi, chạy nhanh hơn
+                punishNoButton();
+                // Thưởng cho nút Có: To ra che phủ dần
+                growYesButton();
+            }
+        }
+
+        // Hàm di chuyển nút Không ngẫu nhiên
+        function moveNoRandomly() {
+            const container = document.getElementById('btnGroup');
+            const pRect = container.getBoundingClientRect();
+            
+            // Giới hạn khu vực di chuyển xung quanh màn hình thay vì chỉ trong box nhỏ
+            const maxX = window.innerWidth - btnNo.offsetWidth - 20;
+            const maxY = window.innerHeight - btnNo.offsetHeight - 20;
+            
+            // Tính toán vị trí tuyệt đối so với body
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            // Chuyển đổi thành vị trí tương đối so với btnGroup (vì position absolute)
+            const groupRect = container.getBoundingClientRect();
+            
+            btnNo.style.left = (randomX - groupRect.left) + 'px';
+            btnNo.style.top = (randomY - groupRect.top) + 'px';
+        }
+
+        function startNoMovement(speed) {
+            clearInterval(intervalNoMove);
+            moveSpeed = speed;
+            intervalNoMove = setInterval(moveNoRandomly, moveSpeed);
+        }
+
+        // Thu nhỏ, làm mờ và tăng tốc nút KHÔNG
+        function punishNoButton() {
+            btnNoWidth *= 0.8;
+            btnNoHeight *= 0.8;
+            btnNoFontSize *= 0.8;
+            btnNoOpacity *= 0.7;
+
+            btnNo.style.width = btnNoWidth + 'px';
+            btnNo.style.height = btnNoHeight + 'px';
+            btnNo.style.fontSize = btnNoFontSize + 'rem';
+            btnNo.style.opacity = btnNoOpacity;
+
+            // Tăng tốc độ chạy trốn, tối đa nhanh nhất là 0.5s (500ms)
+            let newSpeed = Math.max(500, moveSpeed - 500);
+            startNoMovement(newSpeed);
+
+            // Nếu mờ quá hoặc nhỏ quá thì biến mất luôn cho rồi!
+            if (btnNoOpacity < 0.2 || btnNoWidth < 20) {
+                btnNo.style.display = 'none';
+            }
+        }
+
+        // Phóng to nút CÓ cho đến khi chiếm trọn không gian (chỉ chừa tiêu đề)
+        function growYesButton() {
+            let currentScale = btnYes.style.transform ? parseFloat(btnYes.style.transform.replace('scale(', '').replace(')', '')) : 1;
+            let newScale = currentScale + 1.5;
+            btnYes.style.transform = `scale(${newScale})`;
+            
+            // Đẩy z-index nút có lên cao nhưng vẫn dưới tiêu đề một chút nếu tiêu đề nằm ngoài.
+            // Để chắc chắn, ta tăng kích thước padding/font của nút có hoặc dùng scale cực đại.
+            if (newScale > 10) {
+                // Khi nút Có đã quá to, tự động kích hoạt chiến thắng luôn!
+                handleYes();
+            }
+        }
+
+        function resetNoButton() {
+            btnNoWidth = 140;
+            btnNoHeight = 50;
+            btnNoFontSize = 1.2;
+            btnNoOpacity = 1;
+            btnNo.style.width = 'auto';
+            btnNo.style.height = 'auto';
+            btnNo.style.fontSize = '1.2rem';
+            btnNo.style.opacity = '1';
+            stepNo = 1;
+        }
+
+        // --- HIỆU ỨNG CUTE TRÀN NGẬP MÀN HÌNH LÚC CUỐI ---
+        function startCuteExplosion() {
+            // Đổi màu nền sang hồng đậm hơn, rực rỡ hơn
+            document.body.style.backgroundColor = "#ffc0cb";
+            
+            // Tạo 100 trái tim bay tứ tán từ tâm màn hình
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('celebration-heart');
+                    heart.innerHTML = ['❤️', '💖', '💝', '😻', '😘', '✨', '🎈'][Math.floor(Math.random() * 7)];
+                    
+                    // Vị trí xuất phát ở giữa màn hình
+                    heart.style.left = '50%';
+                    heart.style.top = '50%';
+                    
+                    // Tạo hướng bay ngẫu nhiên
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 300 + 100;
+                    const tx = Math.cos(angle) * distance + 'px';
+                    const ty = Math.sin(angle) * distance + 'px';
+                    
+                    heart.style.setProperty('--tx', tx);
+                    heart.style.setProperty('--ty', ty);
+                    
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 20); // Tạo độ trễ rải rác nhìn cho đẹp
+            }
+        }
+    </script>
+</body>
+</html>
